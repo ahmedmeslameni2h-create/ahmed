@@ -1,0 +1,7 @@
+Python 3.11.15
+pip 24.0 from /usr/local/lib/python3.11/site-packages/pip (python 3.11)
+fastapi                   0.137.2
+uvicorn                   0.34.0
+---
+/usr/bin/unzip
+/usr/bin/zip

@@ -1,0 +1,30 @@
+=== BROWSER STATE ===
+URL: https://super.myninja.ai/404
+Title: NinjaTech AI
+Result: Navigated to https://super.myninja.ai/404 (title: NinjaTech AI, status: 404)
+
+Interactive elements (3):
+  [0] button "Cerrar este diálogo"
+  [1] a "Política de privacidad" -> https://www.ninjatech.ai/privacy
+  [5] a "Return Home" -> /
+
+Accessibility tree:
+Page text: Este sitio web utiliza tecnologías como cookies para habilitar la funcionalidad esencial del sitio, así como para analítica, personalización y publicidad dirigida. Para obtener más información, consulte el siguiente enlace: Política de privacidad 404 Error Page not found The page you're looking for doesn't exist or has been moved. Return Home
+
+Errors: JS Errors (1):
+   • Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+     Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+     at throwOnHydrationMismatch (https://super.myninja.ai/_next/static/chunks/4bd1b696-a29edc60ae55e484.js:2747:15)
+     at updateSuspenseComponent (https://super.myninja.ai/_next/static/chunks/4bd1b696-a29edc60ae55e484.js:6837:35)
+Console Errors (2):
+   • Failed to load resource: the server responded with a status of 404 () (https://super.myninja.ai/404:0)
+   • Failed to load resource: the server responded with a status of 400 () (https://aplo-evnt.com/api/v1/intent_pixel/track_request?app_id=67b778d557120c001136052d:0)
+Network Errors (12):
+   • GET https://super.myninja.ai/404 → 404 
+   • POST https://analytics.google.com/g/collect?v=2&tid=G-6ETJFB3PT3&gtm=45je67t1v9218185669za200zd9218185669&_p=1785591205138&_gaz=1&gcd=13l3l3l3l1l1&npa=0&dma=0&_eu=AAAAACAC&are=1&cid=368461146.1785591205&frm=0&ibt=1&ngs=1&pscdl=noapi&rcb=10&sr=1600x900&uaa=x86&uab=64&uafvl=Chromium%3B147.0.7727.15%7CNot.A%252FBrand%3B8.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=en-us&_s=1&tag_exp=115938465~115938469~118395335~118897920~118897930~119896803&sid=1785591205&sct=1&seg=0&dl=https%3A%2F%2Fsuper.myninja.ai%2F404&dt=NinjaTech%20AI&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&tfd=2743 → FAILED: net::ERR_ABORTED
+   • POST https://analytics.google.com/g/collect?v=2&tid=G-7T7RSRG4EW&gtm=45je67t1v9218185669za200zd9218185669&_p=1785591205138&_gaz=1&gcd=13l3l3l3l1l1&npa=0&dma=0&_eu=AAAAACAC&are=1&cid=368461146.1785591205&frm=0&ibt=1&ngs=1&pscdl=noapi&rcb=10&sr=1600x900&uaa=x86&uab=64&uafvl=Chromium%3B147.0.7727.15%7CNot.A%252FBrand%3B8.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=en-us&_s=1&tag_exp=115938465~115938469~118395335~118897920~118897930~119896803&sid=1785591205&sct=1&seg=0&dl=https%3A%2F%2Fsuper.myninja.ai%2F404&dt=NinjaTech%20AI&en=page_view&_fv=1&_ss=1&_ee=1&tfd=2760 → FAILED: net::ERR_ABORTED
+   • POST https://analytics.google.com/g/collect?v=2&tid=G-8NW18Q4WF2&gtm=45je67t1v9187014688z89138475267za20gzb9138475267zd9138475267&_p=1785591205138&_gaz=1&gcd=13l3l3l3l1l1&npa=0&dma=0&ecid=608423793&_eu=AAAAAGAC&_prs=ok&are=1&cid=368461146.1785591205&ec_mode=a&frm=0&pscdl=noapi&rcb=16&sr=1600x900&uaa=x86&uab=64&uafvl=Chromium%3B147.0.7727.15%7CNot.A%252FBrand%3B8.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=en-us&gaf=2&_s=1&tag_exp=115616985~115938465~115938468~118897920~118897930~119896803&sid=1785591206&sct=1&seg=0&dl=https%3A%2F%2Fsuper.myninja.ai%2F404&dt=NinjaTech%20AI&en=page_view&_fv=2&_ss=2&tfd=3559 → FAILED: net::ERR_ABORTED
+   • POST https://analytics.google.com/g/collect?v=2&tid=G-8NW18Q4WF2&gtm=45je67t1v9187014688z89138475267za20gzb9138475267zd9138475267&_p=1785591205138&gcd=13l3l3l3l1l1&npa=0&dma=0&ecid=608423793&_eu=AAAAAGQC&are=1&cid=368461146.1785591205&frm=0&pscdl=noapi&rcb=16&sr=1600x900&uaa=x86&uab=64&uafvl=Chromium%3B147.0.7727.15%7CNot.A%252FBrand%3B8.0.0.0&uam=&uamb=0&uap=Linux&uapv=&uaw=0&ul=en-us&gaf=2&_s=2&tag_exp=115616985~115938465~115938468~118897920~118897930~119896803&sid=1785591206&sct=1&seg=0&dl=https%3A%2F%2Fsuper.myninja.ai%2F404&dt=NinjaTech%20AI&en=GA4_Config&_et=5&tfd=3638 → FAILED: net::ERR_ABORTED
+   • POST https://ad.doubleclick.net/ccm/s/collect?auid=1383562183.1785591206&gtm=45je67t1v9187014688z89138475267za20gzb9138475267zd9138475267xec → FAILED: net::ERR_ABORTED
+   • POST https://www.google.com/ccm/collect?rcb=16&frm=0&auid=1383562183.1785591206&dt=NinjaTech%20AI&en=page_view&dl=https%3A%2F%2Fsuper.myninja.ai%2F404&scrsrc=www.googletagmanager.com&rnd=1113782958.1785591206&navt=n&npa=0&us_privacy=1---&gtm=45je67t1v9187014688z89138475267za20gzb9138475267zd9138475267xec&gcd=13l3l3l3l1l1&dma=0&tag_exp=115616985~115938465~115938468~118897920~118897930~119896803&apvc=1&tids=AW-16589830380&tid=AW-16589830380&tft=1785591206239&tfd=3596&fmt=8 → FAILED: net::ERR_ABORTED
+   • POST https://www.google.com/rmkt/collect/16589830380/?random=1785591206120&cv=11&fst=1785591206120&fmt=8&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45je67t1v9187014688z89138475267za20gzb9138475267zd9138475267xec&gcd=13l3l3l3l1l1&dma=0&tag_exp=115616985~115938465~115938468~118897920~118897930~119896803&u_w=1600&u_h=900&url=https%3A%2F%2Fsuper.myninja.ai%2F404&rcb=16&frm=0&tiba=NinjaTech%20AI&hn=www.googleadservices.com&npa=0&us_privacy=1---&pscdl=noapi&auid=1383562183.1785591206&uaa=x86&uab=64&uafvl=Chromium%3B147.0.7727.15%7CNot.A%252FBrand%3B8.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&data=event%3Dgtag.config&ept=68&gcp=5 → FAILED: net::ERR_ABORTED

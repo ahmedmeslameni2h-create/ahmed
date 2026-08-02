@@ -1,0 +1,23 @@
+=== BROWSER STATE ===
+URL: http://localhost:8000/workspace/ae87444285a4
+Title: test_project — knatri
+Result: Clicked: [8]
+
+Interactive elements (10):
+  [0] a "🐍
+                knatri" -> /
+  [1] a "← رفع ملف جديد" -> /
+  [2] a "+ مشروع جديد" -> /
+  [3] a "⬇" -> /api/workspace/ae87444285a4/download?path=main.py
+  [4] button "🧹 مسح"
+  [5] select "helper.pymain.py"
+  [6] input type="checkbox"
+  [7] input type="number"
+  [8] button "▶ تشغيل"
+  [9] a "العودة للرئيسية" -> /
+
+Accessibility tree:
+Page text: 🐍 knatri ← رفع ملف جديد 📦 test_project ID: ae87444285a4 📁 الملفات test_project.zip + مشروع جديد 🐍 helper.py 76 B 🐍 main.py 135 B 📝 README.md 71 B 📄 requirements.txt 22 B 📄 عارض الملف main.py ⬇ from helper import greet print(greet("knatri")) # خطأ متعمد لاختبار عرض الأخطاء result = 10 / 0 print(result) ▶️ تشغيل الكود 🧹 مسح helper.py main.py تثبيت requirements.txt المهلة: ث ▶ تشغيل [تثبيت المتطلبات] WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv [notice] A new release of pip is available: 24.0 -> 26.2 [notice] To update, run: pip install --upgrade pip مرحبًا يا knatri من ملف helper! [الأخطاء / stderr] Traceback (most recent call last): File "/workspace/knatri/workspaces/ae87444285a4/main.py", line 4, in <module> result = 10 / 0 ~~~^~~ ZeroDivisionError: division by zero ✕ فشل التشغيل (كود الخروج: 1) ✕ فشل كود الخروج: 1 knatri — مساحة عمل معزولة لكل مشروع · العودة للرئيسية
+=== BROWSER STATE ===
+URL: http://localhost:8000/workspace/ae87444285a4
+Title: test_project — knatri

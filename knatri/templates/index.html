@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>knatri — استضافة تشغيل Python و ZIP</title>
+    <meta name="description" content="منصة knatri لاستضافة وتشغيل ملفات Python و ZIP مباشرة مع عرض الملفات والأخطاء">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="header-inner">
+            <a href="/" class="logo">
+                <span class="logo-icon">🐍</span>
+                <span class="logo-text">knatri</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#upload" class="nav-link">رفع ملف</a>
+                <a href="#projects" class="nav-link">مشاريعي</a>
+                <a href="#features" class="nav-link">المميزات</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- المحتوى -->
+    <main class="container">
+        <!-- قسم البطل -->
+        <section class="hero">
+            <h1>استضافة وتشغيل <span class="accent">Python</span> و <span class="accent">ZIP</span></h1>
+            <p>ارفع ملف Python أو مشروعًا مضغوطًا (ZIP) وشغّله مباشرة. تصفّح الملفات، اعرض الكود، وشاهد الأخطاء والإخراج لحظيًا — ويمكنك تشغيل عدة مشاريع في نفس الوقت.</p>
+            <div class="hero-badges">
+                <span class="badge"><span class="dot"></span> تشغيل فوري</span>
+                <span class="badge">📦 فك ضغط تلقائي</span>
+                <span class="badge">🐛 عرض الأخطاء</span>
+                <span class="badge">⚡ تشغيل متوازي</span>
+            </div>
+        </section>
+
+        <!-- منطقة الرفع -->
+        <section id="upload">
+            <form id="uploadForm" onsubmit="return false;">
+                <div class="upload-zone" id="uploadZone">
+                    <div id="uploadZoneContent">
+                        <span class="upload-icon">☁️</span>
+                        <h3>اسحب وأفلت ملفك هنا</h3>
+                        <p>أو انقر لاختيار ملف من جهازك</p>
+                        <div class="upload-formats">
+                            <span class="format-tag py">.py</span>
+                            <span class="format-tag zip">.zip</span>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="uploadBtn">📤 رفع وتشغيل الملف</button>
+                    </div>
+                    <input type="file" id="fileInput" accept=".py,.zip" hidden>
+                </div>
+            </form>
+        </section>
+
+        <!-- المميزات -->
+        <section id="features" style="margin-top:48px;">
+            <div class="workspaces-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
+                <div class="workspace-card" style="text-align:center;">
+                    <div style="font-size:36px;margin-bottom:8px;">🐍</div>
+                    <h4 style="margin-bottom:6px;">تشغيل Python</h4>
+                    <p style="color:var(--text-secondary);font-size:13px;">ارفع ملف .py وشغّله فورًا مع عرض الإخراج والأخطاء.</p>
+                </div>
+                <div class="workspace-card" style="text-align:center;">
+                    <div style="font-size:36px;margin-bottom:8px;">📦</div>
+                    <h4 style="margin-bottom:6px;">مشاريع ZIP</h4>
+                    <p style="color:var(--text-secondary);font-size:13px;">ارفع ملف ZIP يُفك ضغطه تلقائيًا ويُكتشف الملف الرئيسي.</p>
+                </div>
+                <div class="workspace-card" style="text-align:center;">
+                    <div style="font-size:36px;margin-bottom:8px;">📂</div>
+                    <h4 style="margin-bottom:6px;">تصفّح الملفات</h4>
+                    <p style="color:var(--text-secondary);font-size:13px;">استعرض شجرة الملفات وافتح أي ملف لرؤية محتواه.</p>
+                </div>
+                <div class="workspace-card" style="text-align:center;">
+                    <div style="font-size:36px;margin-bottom:8px;">⚡</div>
+                    <h4 style="margin-bottom:6px;">تشغيل متوازي</h4>
+                    <p style="color:var(--text-secondary);font-size:13px;">كل مشروع في مساحة معزولة — شغّل عدة ملفات معًا.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- قائمة المشاريع -->
+        <section id="projects">
+            <div class="section-title">
+                مشاريعي <span class="count" id="wsCount">0</span>
+            </div>
+            <div class="workspaces-grid" id="workspacesGrid">
+                <div class="empty-state" style="grid-column:1/-1;">
+                    <div class="icon">📭</div>
+                    <h3>لا توجد مشاريع بعد</h3>
+                    <p>ارفع ملف Python أو ZIP لتبدأ</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="footer">
+        <p>knatri — منصة استضافة وتشغيل Python و ZIP · <a href="/">الرئيسية</a></p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

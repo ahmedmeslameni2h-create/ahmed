@@ -1,0 +1,14 @@
+  adding: main.py (deflated 11%)
+  adding: helper.py (deflated 5%)
+  adding: requirements.txt (stored 0%)
+  adding: README.md (deflated 14%)
+ZIP created
+Archive:  /workspace/knatri/test_project.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+      135  2026-08-01 13:30   main.py
+       76  2026-08-01 13:30   helper.py
+       22  2026-08-01 13:30   requirements.txt
+       71  2026-08-01 13:30   README.md
+---------                     -------
+      304                     4 files

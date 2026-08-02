@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ info.name }} — knatri</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <a href="/" class="logo">
+                <span class="logo-icon">🐍</span>
+                <span class="logo-text">knatri</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/" class="nav-link">← رفع ملف جديد</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="ws-topbar">
+            <div class="ws-title">
+                {% if info.type == 'python' %}🐍{% else %}📦{% endif %}
+                {{ info.name }}
+            </div>
+            <span class="status-pill idle" style="font-family:var(--font-mono);font-size:11px;">ID: {{ info.id }}</span>
+        </div>
+
+        <div class="ws-layout">
+            <!-- الشريط الجانبي: شجرة الملفات -->
+            <aside class="ws-sidebar">
+                <div class="ws-sidebar-header">
+                    <h3>📁 الملفات</h3>
+                    <div class="ws-id">{{ info.original_filename }}</div>
+                </div>
+                <div class="ws-actions">
+                    {% if info.main_file %}
+                    <a href="/" class="btn btn-ghost btn-sm" style="text-align:center;">+ مشروع جديد</a>
+                    {% endif %}
+                </div>
+                <div class="file-tree" id="fileTree">
+                    <div class="loading-overlay"><span class="loader"></span></div>
+                </div>
+            </aside>
+
+            <!-- المحتوى الرئيسي -->
+            <div class="ws-main">
+                <!-- عارض الكود -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>📄 عارض الملف</h3>
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <span class="file-path" id="filePath">اختر ملفًا للعرض</span>
+                            <a href="#" id="downloadBtn" class="icon-btn" title="تحميل الملف" download>⬇</a>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <pre class="code-viewer empty" id="codeViewer">اختر ملفًا من القائمة لعرض محتواه</pre>
+                    </div>
+                </div>
+
+                <!-- لوحة التشغيل -->
+                <div class="panel run-panel">
+                    <div class="panel-header">
+                        <h3>▶️ تشغيل الكود</h3>
+                        <button class="btn btn-ghost btn-sm" onclick="clearTerminal()">🧹 مسح</button>
+                    </div>
+                    <div class="run-controls">
+                        <select class="run-file-select" id="runFileSelect">
+                            <option value="">اختر ملف Python...</option>
+                        </select>
+                        <label class="run-options">
+                            <input type="checkbox" id="installReq" checked>
+                            تثبيت requirements.txt
+                        </label>
+                        <label class="run-options">
+                            المهلة:
+                            <input type="number" class="timeout-input" id="timeout" value="60" min="5" max="300">
+                            ث
+                        </label>
+                        <button class="btn btn-success" id="runBtn" onclick="runCode()">▶ تشغيل</button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="terminal" id="terminal">
+                            <div class="terminal-empty">اضغط "▶ تشغيل" لتنفيذ الكود وعرض الإخراج والأخطاء هنا</div>
+                        </div>
+                    </div>
+                    <div class="run-status">
+                        <span id="runStatus"><span class="status-pill idle">في الانتظار</span></span>
+                        <span class="exit-code" id="exitCode"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>knatri — مساحة عمل معزولة لكل مشروع · <a href="/">العودة للرئيسية</a></p>
+    </footer>
+
+    <script>
+        window.WORKSPACE_ID = "{{ info.id }}";
+        window.WS_INFO = {{ info | tojson }};
+    </script>
+    <script src="/static/app.js"></script>
+</body>
+</html>

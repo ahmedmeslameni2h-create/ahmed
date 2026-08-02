@@ -1,0 +1,71 @@
+=== رفع ملف ZIP ===
+{
+    "success": true,
+    "workspace_id": "b5ffbf123cd5",
+    "workspace": {
+        "id": "b5ffbf123cd5",
+        "name": "test_project",
+        "original_filename": "test_project.zip",
+        "type": "zip",
+        "created": "2026-08-01T13:32:33",
+        "main_file": "main.py",
+        "has_requirements": true
+    },
+    "message": "\u062a\u0645 \u0631\u0641\u0639 \u0627\u0644\u0645\u0644\u0641 \u0628\u0646\u062c\u0627\u062d"
+}
+=== شجرة الملفات ===
+{
+    "id": "b5ffbf123cd5",
+    "tree": [
+        {
+            "name": "helper.py",
+            "path": "helper.py",
+            "type": "file",
+            "size": 76,
+            "ext": ".py"
+        },
+        {
+            "name": "main.py",
+            "path": "main.py",
+            "type": "file",
+            "size": 135,
+            "ext": ".py"
+        },
+        {
+            "name": "README.md",
+            "path": "README.md",
+            "type": "file",
+            "size": 71,
+            "ext": ".md"
+        },
+        {
+            "name": "requirements.txt",
+            "path": "requirements.txt",
+            "type": "file",
+            "size": 22,
+            "ext": ".txt"
+        }
+    ],
+    "info": {
+        "id": "b5ffbf123cd5",
+        "name": "test_project",
+        "original_filename": "test_project.zip",
+        "type": "zip",
+        "created": "2026-08-01T13:32:33",
+        "main_file": "main.py",
+        "has_requirements": true
+    }
+}
+=== تشغيل (يجب أن يظهر خطأ القسمة على صفر) ===
+{
+    "success": false,
+    "stdout": "\u0645\u0631\u062d\u0628\u064b\u0627 \u064a\u0627 knatri \u0645\u0646 \u0645\u0644\u0641 helper!\n",
+    "stderr": "Traceback (most recent call last):\n  File \"/workspace/knatri/workspaces/b5ffbf123cd5/main.py\", line 4, in <module>\n    result = 10 / 0\n             ~~~^~~\nZeroDivisionError: division by zero\n",
+    "exit_code": 1,
+    "started": "2026-08-01T13:32:33",
+    "finished": "2026-08-01T13:32:33",
+    "timed_out": false,
+    "main_file": "main.py",
+    "workspace_id": "b5ffbf123cd5",
+    "install_log": "WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv\n\n[notice] A new release of pip is available: 24.0 -> 26.2\n[notice] To update, run: pip install --upgrade pip\n"
+}

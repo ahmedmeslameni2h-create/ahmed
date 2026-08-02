@@ -1,0 +1,16 @@
+=== قراءة محتوى ملف helper.py ===
+{
+    "path": "helper.py",
+    "name": "helper.py",
+    "size": 76,
+    "ext": ".py",
+    "is_text": true,
+    "content": "def greet(name):\n    return f\"\u0645\u0631\u062d\u0628\u064b\u0627 \u064a\u0627 {name} \u0645\u0646 \u0645\u0644\u0641 helper!\"\n"
+}
+=== قائمة كل مساحات العمل ===
+عدد المشاريع: 5
+  - test_project (zip) id=ae87444285a4
+  - test_project2 (zip) id=25ce435fce57
+  - test_project (zip) id=b5ffbf123cd5
+  - test_sample (python) id=90313b9d361f
+  - test_sample (python) id=08eb04db192b

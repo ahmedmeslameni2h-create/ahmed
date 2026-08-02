@@ -1,0 +1,25 @@
+=== BROWSER STATE ===
+URL: http://localhost:8000/
+Title: knatri — استضافة تشغيل Python و ZIP
+Result: Navigated to http://localhost:8000/ (title: knatri — استضافة تشغيل Python و ZIP, status: 200)
+
+Interactive elements (16):
+  [0] a "🐍
+                knatri" -> /
+  [1] a "رفع ملف" -> #upload
+  [2] a "مشاريعي" -> #projects
+  [3] a "المميزات" -> #features
+  [4] button type="button" "📤 رفع وتشغيل الملف"
+  [6] a "فتح ▶" -> /workspace/ae87444285a4
+  [7] button "حذف 🗑"
+  [8] a "فتح ▶" -> /workspace/25ce435fce57
+  [9] button "حذف 🗑"
+  [10] a "فتح ▶" -> /workspace/b5ffbf123cd5
+  [11] button "حذف 🗑"
+  [12] a "فتح ▶" -> /workspace/90313b9d361f
+  [13] button "حذف 🗑"
+  [14] a "فتح ▶" -> /workspace/08eb04db192b
+  [15] button "حذف 🗑"
+  [16] a "الرئيسية" -> /
+
+Accessibility tree:

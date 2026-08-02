@@ -1,0 +1,5 @@
+=== BROWSER STATE ===
+URL: http://localhost:8000/
+Title: knatri — استضافة تشغيل Python و ZIP
+Result: Screenshot saved to /workspace/.screenshots/knatri_home.png
+

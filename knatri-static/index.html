@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>knatri — استضافة تشغيل Python و ZIP</title>
+  <meta name="description" content="منصة knatri لاستضافة وتشغيل ملفات Python و ZIP مع عرض الملفات والأخطاء لحظيًا" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── Extra static-page styles ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.hidden { display: none; }
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      width: 100%; max-width: 860px;
+      max-height: 90vh;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .modal-header h3 { font-size: 16px; font-weight: 700; display:flex;align-items:center;gap:8px; }
+    .modal-close {
+      background: transparent; border: none; color: var(--text-secondary);
+      font-size: 22px; cursor: pointer; line-height: 1;
+      transition: color .2s;
+    }
+    .modal-close:hover { color: var(--error); }
+    .modal-body { flex: 1; overflow: auto; padding: 0; }
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    }
+
+    /* Workspace detail layout inside modal */
+    .ws-modal-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 480px;
+    }
+    @media(max-width:680px){
+      .ws-modal-layout { grid-template-columns: 1fr; }
+    }
+    .ws-modal-sidebar {
+      border-left: 1px solid var(--border-color);
+      overflow-y: auto;
+    }
+    .ws-modal-main { overflow: auto; display: flex; flex-direction: column; }
+
+    /* Pill tab bar */
+    .tab-bar {
+      display: flex; gap: 6px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+    }
+    .tab-btn {
+      padding: 6px 14px; border-radius: 20px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      background: transparent; color: var(--text-secondary);
+      transition: all .2s; font-family: inherit;
+    }
+    .tab-btn.active {
+      background: var(--accent-dim); color: var(--accent);
+      border-color: rgba(47,129,247,.4);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* run log special line styles */
+    .log-system  { color: var(--text-muted); font-style:italic; border-right:3px solid var(--text-muted); padding-right:10px; }
+    .log-stdout  { color: #c9d1d9; }
+    .log-stderr  { color: var(--error); }
+    .log-ok      { color: var(--success); font-weight:600; }
+    .log-fail    { color: var(--error); font-weight:600; }
+
+    /* file tree in modal */
+    .m-tree-item {
+      display: flex; align-items: center; gap: 7px;
+      padding: 7px 12px; cursor: pointer;
+      font-size: 13px; font-family: var(--font-mono);
+      transition: background .15s;
+    }
+    .m-tree-item:hover { background: var(--bg-tertiary); }
+    .m-tree-item.active { background: var(--accent-dim); color: var(--accent); }
+    .m-tree-size { margin-right:auto; color:var(--text-muted); font-size:11px; }
+
+    /* stats cards */
+    .stat-row { display:flex; gap:10px; flex-wrap:wrap; padding:14px 16px; }
+    .stat-card {
+      background: var(--bg-tertiary); border:1px solid var(--border-color);
+      border-radius: var(--radius-sm); padding:10px 16px; flex:1; min-width:100px;
+    }
+    .stat-card .lbl { font-size:11px; color:var(--text-muted); margin-bottom:4px; }
+    .stat-card .val { font-size:16px; font-weight:700; }
+
+    /* hero sub-features */
+    .features-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 36px;
+    }
+    .feat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      text-align: center;
+      transition: transform .2s, border-color .2s;
+    }
+    .feat-card:hover { transform: translateY(-3px); border-color: var(--border-hover); }
+    .feat-card .ficon { font-size: 32px; margin-bottom: 10px; }
+    .feat-card h4 { font-size: 15px; margin-bottom: 6px; }
+    .feat-card p { font-size: 13px; color: var(--text-secondary); }
+
+    /* how-to steps */
+    .steps { display:flex; flex-direction:column; gap:14px; margin-top:20px; }
+    .step {
+      display:flex; align-items:flex-start; gap:14px;
+      background: var(--bg-card); border:1px solid var(--border-color);
+      border-radius: var(--radius-sm); padding:16px;
+    }
+    .step-num {
+      width:32px;height:32px;border-radius:50%;background:var(--accent);
+      color:#fff;font-weight:800;font-size:15px;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .step-body h4 { font-size:15px; margin-bottom:4px; }
+    .step-body p  { font-size:13px; color:var(--text-secondary); }
+
+    /* responsive upload zone fix */
+    #uploadBtn { pointer-events: auto; }
+
+    .ws-grid-empty {
+      grid-column: 1/-1;
+      text-align:center; padding:52px 24px; color:var(--text-muted);
+    }
+    .ws-grid-empty .eicon { font-size:48px; opacity:.4; margin-bottom:12px; }
+
+    /* Animated dot for "live" badge */
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+    .live-dot { animation: pulse 2s infinite; }
+  </style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo" onclick="showPage('home')">
+      <span class="logo-icon">🐍</span>
+      <span class="logo-text">knatri</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#" class="nav-link" onclick="showPage('home');scrollTo('#upload')">رفع ملف</a>
+      <a href="#" class="nav-link" onclick="showPage('home');scrollTo('#projects')">مشاريعي</a>
+      <a href="#" class="nav-link" onclick="showPage('docs')">التوثيق</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ═══════════════ TOAST CONTAINER ═══════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════ PAGE: HOME ═══════════════ -->
+<div id="page-home" class="page active">
+  <main class="container">
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>استضافة وتشغيل <span class="accent">Python</span> و <span class="accent">ZIP</span></h1>
+      <p>ارفع ملف Python أو مشروعًا مضغوطًا وشغّله مباشرة. تصفّح الملفات، اعرض الكود، وشاهد الأخطاء والإخراج لحظيًا — مع تشغيل عدة مشاريع في نفس الوقت.</p>
+      <div class="hero-badges">
+        <span class="badge"><span class="dot live-dot"></span> تشغيل فوري</span>
+        <span class="badge">📦 فك ضغط تلقائي</span>
+        <span class="badge">🐛 عرض الأخطاء</span>
+        <span class="badge">⚡ تشغيل متوازي</span>
+        <span class="badge">🔒 بيئة معزولة</span>
+      </div>
+    </section>
+
+    <!-- Upload Zone -->
+    <section id="upload">
+      <div class="upload-zone" id="uploadZone">
+        <span class="upload-icon">☁️</span>
+        <h3>اسحب وأفلت ملفك هنا</h3>
+        <p>أو انقر لاختيار ملف من جهازك</p>
+        <div class="upload-formats">
+          <span class="format-tag py">.py — Python Script</span>
+          <span class="format-tag zip">.zip — Zip Project</span>
+        </div>
+        <button type="button" class="btn btn-primary" id="uploadBtn" onclick="triggerUpload()">
+          📤 رفع وتشغيل الملف
+        </button>
+        <input type="file" id="fileInput" accept=".py,.zip" hidden />
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section style="margin-top:52px;">
+      <div class="section-title">✨ المميزات</div>
+      <div class="features-row">
+        <div class="feat-card">
+          <div class="ficon">🐍</div>
+          <h4>تشغيل Python</h4>
+          <p>ارفع ملف <code>.py</code> وشغّله فورًا مع عرض الإخراج الكامل والأخطاء.</p>
+        </div>
+        <div class="feat-card">
+          <div class="ficon">📦</div>
+          <h4>مشاريع ZIP</h4>
+          <p>يُفك ضغط الملف تلقائيًا ويُكتشف الملف الرئيسي ويُشغَّل مع تثبيت المتطلبات.</p>
+        </div>
+        <div class="feat-card">
+          <div class="ficon">📂</div>
+          <h4>تصفّح الملفات</h4>
+          <p>استعرض شجرة ملفات كاملة وافتح أي ملف لمشاهدة محتواه مع تمييز الصيغ.</p>
+        </div>
+        <div class="feat-card">
+          <div class="ficon">🐛</div>
+          <h4>عرض الأخطاء</h4>
+          <p>تظهر جميع أخطاء <code>stderr</code> و Tracebacks باللون الأحمر مع كود الخروج.</p>
+        </div>
+        <div class="feat-card">
+          <div class="ficon">⚡</div>
+          <h4>تشغيل متوازي</h4>
+          <p>كل مشروع في مساحة عمل معزولة مستقلة — شغّل عدة مشاريع في نفس الوقت.</p>
+        </div>
+        <div class="feat-card">
+          <div class="ficon">🔧</div>
+          <h4>requirements.txt</h4>
+          <p>يُثبَّت ملف المتطلبات تلقائيًا قبل تشغيل مشاريع ZIP إن وُجد.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to use -->
+    <section style="margin-top:52px;" id="how">
+      <div class="section-title">🚀 كيف تستخدم knatri؟</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>ارفع ملفك</h4>
+            <p>اسحب ملف <code>.py</code> أو <code>.zip</code> إلى منطقة الرفع أعلاه أو انقر "رفع وتشغيل الملف".</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>تصفّح الملفات</h4>
+            <p>بعد الرفع تفتح صفحة المشروع تلقائيًا. يمكنك رؤية شجرة الملفات وقراءة أي ملف.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>اختر الملف وشغّله</h4>
+            <p>اختر ملف Python من القائمة المنسدلة ثم اضغط <strong>▶ تشغيل</strong> لرؤية الإخراج والأخطاء لحظيًا.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>شغّل مشاريع متعددة</h4>
+            <p>كل مشروع مرفوع يظهر في لوحة "مشاريعي" ويمكن فتحه وتشغيله بشكل مستقل في نفس الوقت.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspaces List -->
+    <section id="projects" style="margin-top:52px;">
+      <div class="section-title">
+        📁 مشاريعي
+        <span class="count" id="wsCount">0</span>
+        <button class="btn btn-ghost btn-sm" style="margin-right:auto;" onclick="clearAllWorkspaces()">حذف الكل 🗑</button>
+      </div>
+      <div class="workspaces-grid" id="workspacesGrid">
+        <div class="ws-grid-empty">
+          <div class="eicon">📭</div>
+          <p>لا توجد مشاريع بعد — ارفع ملف للبدء</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ═══════════════ PAGE: DOCS ═══════════════ -->
+<div id="page-docs" class="page">
+  <main class="container" style="max-width:860px;">
+    <div style="margin-bottom:24px;">
+      <a href="#" onclick="showPage('home')" class="btn btn-ghost btn-sm">← العودة للرئيسية</a>
+    </div>
+    <h2 style="font-size:28px;margin-bottom:8px;">📚 توثيق knatri</h2>
+    <p style="color:var(--text-secondary);margin-bottom:32px;">دليل شامل لاستخدام منصة knatri لاستضافة وتشغيل ملفات Python و ZIP.</p>
+
+    <div style="display:flex;flex-direction:column;gap:20px;">
+
+      <div class="panel">
+        <div class="panel-header"><h3>🐍 تشغيل ملفات Python</h3></div>
+        <div style="padding:20px;color:var(--text-secondary);font-size:14px;line-height:1.8;">
+          <p>ارفع أي ملف <strong style="color:var(--success)">.py</strong> مباشرة. سيُنشأ workspace معزول له تلقائيًا.</p>
+          <ul style="margin:12px 0 0 20px;list-style:disc;">
+            <li>يُشغَّل الملف بـ Python 3.11</li>
+            <li>يظهر إخراج <code>stdout</code> بالأبيض و <code>stderr</code> بالأحمر</li>
+            <li>يُعرض كود الخروج وحالة النجاح/الفشل</li>
+            <li>يمكن ضبط مهلة التشغيل (5 – 300 ثانية)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h3>📦 تشغيل مشاريع ZIP</h3></div>
+        <div style="padding:20px;color:var(--text-secondary);font-size:14px;line-height:1.8;">
+          <p>ارفع ملف <strong style="color:var(--warning)">.zip</strong> يحتوي على مشروع Python كامل.</p>
+          <ul style="margin:12px 0 0 20px;list-style:disc;">
+            <li>يُفك الضغط تلقائيًا في workspace معزول</li>
+            <li>يُكتشف الملف الرئيسي تلقائيًا بالأولوية: <code>main.py → app.py → run.py → start.py</code></li>
+            <li>إن وُجد <code>requirements.txt</code> يُثبَّت تلقائيًا قبل التشغيل</li>
+            <li>يمكن اختيار أي ملف Python آخر للتشغيل من القائمة</li>
+            <li>الحد الأقصى لحجم ZIP: 50 ميجابايت</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h3>⚡ التشغيل المتوازي</h3></div>
+        <div style="padding:20px;color:var(--text-secondary);font-size:14px;line-height:1.8;">
+          <p>كل ملف مرفوع يحصل على <strong style="color:var(--accent)">workspace معزول مستقل</strong> بمعرّف فريد.</p>
+          <ul style="margin:12px 0 0 20px;list-style:disc;">
+            <li>لا تتداخل ملفات أو بيئات المشاريع</li>
+            <li>يمكن فتح عدة مشاريع في نوافذ/تبويبات متعددة وتشغيلها في نفس الوقت</li>
+            <li>كل مشروع يحتفظ بسجل تشغيله الخاص</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h3>🔌 REST API</h3></div>
+        <div style="padding:20px;font-size:13px;">
+          <pre style="background:var(--code-bg);padding:16px;border-radius:8px;overflow:auto;direction:ltr;text-align:left;color:#c9d1d9;line-height:1.7;">
+# رفع ملف
+POST /api/upload
+  Content-Type: multipart/form-data
+  file: &lt;.py or .zip&gt;
+
+# قائمة مساحات العمل
+GET /api/workspaces
+
+# معلومات workspace + شجرة الملفات
+GET /api/workspace/{id}/tree
+
+# قراءة محتوى ملف
+GET /api/workspace/{id}/file?path=main.py
+
+# تشغيل
+POST /api/workspace/{id}/run?path=main.py&amp;install=true&amp;timeout=60
+
+# تحميل ملف
+GET /api/workspace/{id}/download?path=main.py
+
+# حذف workspace
+DELETE /api/workspace/{id}
+          </pre>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════ WORKSPACE MODAL ═══════════════ -->
+<div class="modal-overlay hidden" id="wsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">📦 مشروع</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ws-modal-layout">
+
+        <!-- Sidebar: file tree -->
+        <aside class="ws-modal-sidebar">
+          <div style="padding:10px 12px;border-bottom:1px solid var(--border-color);font-size:12px;color:var(--text-muted);font-weight:700;letter-spacing:.5px;">EXPLORER</div>
+          <div id="modalTree"></div>
+        </aside>
+
+        <!-- Main: tabs -->
+        <div class="ws-modal-main">
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('run')">▶ تشغيل</button>
+            <button class="tab-btn" onclick="switchTab('viewer')">📄 عارض الكود</button>
+            <button class="tab-btn" onclick="switchTab('info')">ℹ️ معلومات</button>
+          </div>
+
+          <!-- TAB: Run -->
+          <div class="tab-content active" id="tab-run">
+            <div class="run-controls" style="padding:14px 16px;border-bottom:1px solid var(--border-color);flex-wrap:wrap;display:flex;gap:10px;align-items:center;">
+              <select class="run-file-select" id="modalRunSelect" style="flex:1;min-width:180px;"></select>
+              <label class="run-options">
+                <input type="checkbox" id="modalInstall" checked /> requirements.txt
+              </label>
+              <label class="run-options">
+                مهلة: <input type="number" class="timeout-input" id="modalTimeout" value="60" min="5" max="300" /> ث
+              </label>
+              <button class="btn btn-success" id="modalRunBtn" onclick="runModal()">▶ تشغيل</button>
+              <button class="btn btn-ghost btn-sm" onclick="clearModalTerminal()">🧹 مسح</button>
+            </div>
+            <div class="terminal" id="modalTerminal" style="min-height:280px;">
+              <div class="terminal-empty">اضغط ▶ تشغيل لتنفيذ الكود</div>
+            </div>
+            <div class="run-status" id="modalRunStatus">
+              <span class="status-pill idle">في الانتظار</span>
+            </div>
+          </div>
+
+          <!-- TAB: Viewer -->
+          <div class="tab-content" id="tab-viewer">
+            <div style="padding:10px 16px;border-bottom:1px solid var(--border-color);font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:8px;">
+              <span id="viewerFilePath">اختر ملفًا من القائمة الجانبية</span>
+              <a id="viewerDownloadBtn" href="#" class="icon-btn btn-sm" download style="margin-right:auto;" title="تحميل">⬇</a>
+            </div>
+            <pre class="code-viewer empty" id="modalCodeViewer" style="max-height:420px;">اختر ملفًا من الشريط الجانبي لعرض محتواه</pre>
+          </div>
+
+          <!-- TAB: Info -->
+          <div class="tab-content" id="tab-info">
+            <div class="stat-row" id="modalStatRow"></div>
+            <div style="padding:0 16px 16px;">
+              <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">الملف الرئيسي المكتشف تلقائيًا للتشغيل:</p>
+              <code id="modalMainFile" style="background:var(--code-bg);padding:8px 14px;border-radius:8px;font-size:13px;display:block;"></code>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" onclick="deleteCurrentWs()">🗑 حذف المشروع</button>
+      <span id="modalWsId" style="font-size:11px;color:var(--text-muted);margin-right:auto;font-family:var(--font-mono);"></span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer class="footer">
+  <p>
+    <strong style="color:var(--accent);">knatri</strong> — منصة استضافة وتشغيل Python و ZIP ·
+    <a href="#" onclick="showPage('docs')">التوثيق</a> ·
+    <a href="#" onclick="showPage('home')">الرئيسية</a>
+  </p>
+</footer>
+
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+'use strict';
+
+/* ──────────────────────────────────────────
+   UTILITIES
+────────────────────────────────────────── */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+
+function esc(t){ const d=document.createElement('div'); d.textContent=String(t??''); return d.innerHTML; }
+function fmtSize(b){ return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB'; }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function now(){ return new Date().toISOString().slice(0,19).replace('T',' '); }
+
+function fileIcon(name,isDir){
+  if(isDir)return'📁';
+  const e=name.split('.').pop().toLowerCase();
+  const m={py:'🐍',js:'📜',ts:'📜',html:'🌐',css:'🎨',json:'📋',yml:'📋',yaml:'📋',toml:'📋',txt:'📄',md:'📝',csv:'📊',xml:'📋',png:'🖼',jpg:'🖼',jpeg:'🖼',gif:'🖼',svg:'🖼',zip:'📦',pdf:'📕',env:'⚙️',sh:'⚙️',sql:'🗄️',requirements:'📦'};
+  return m[e]||'📄';
+}
+
+function toast(msg, type='info', dur=3500){
+  const c=$('#toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const ic={success:'✓',error:'✕',warning:'⚠',info:'ℹ'};
+  t.innerHTML=`<span style="font-size:18px;font-weight:bold;">${ic[type]||'ℹ'}</span><span>${esc(msg)}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-100%)';setTimeout(()=>t.remove(),300);},dur);
+}
+
+/* ──────────────────────────────────────────
+   PAGE ROUTING
+────────────────────────────────────────── */
+function showPage(name){
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  const p=$(`#page-${name}`);
+  if(p)p.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function scrollTo(sel){
+  setTimeout(()=>{const el=$(sel);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},80);
+}
+
+/* ──────────────────────────────────────────
+   STORAGE  (workspaces persisted in localStorage)
+────────────────────────────────────────── */
+const STORE_KEY='knatri_workspaces_v2';
+
+function loadStore(){ try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]');}catch{return[];} }
+function saveStore(ws){ localStorage.setItem(STORE_KEY, JSON.stringify(ws)); }
+
+function getWorkspaces(){ return loadStore(); }
+function getWorkspace(id){ return loadStore().find(w=>w.id===id)||null; }
+
+function saveWorkspace(ws){
+  const all=loadStore();
+  const idx=all.findIndex(w=>w.id===ws.id);
+  if(idx>=0) all[idx]=ws; else all.unshift(ws);
+  saveStore(all);
+}
+
+function deleteWorkspaceById(id){
+  saveStore(loadStore().filter(w=>w.id!==id));
+}
+
+/* ──────────────────────────────────────────
+   FILE READING (reads real file bytes in browser)
+────────────────────────────────────────── */
+function readFileAsText(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=e=>res(e.target.result);
+    r.onerror=()=>rej(new Error('تعذّر قراءة الملف'));
+    r.readAsText(file,'utf-8');
+  });
+}
+function readFileAsArrayBuffer(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=e=>res(e.target.result);
+    r.onerror=()=>rej(new Error('تعذّر قراءة الملف'));
+    r.readAsArrayBuffer(file);
+  });
+}
+
+/* Detect likely main file from a list of paths */
+function detectMain(paths){
+  const prefs=['main.py','app.py','run.py','start.py','server.py','index.py'];
+  for(const p of prefs){
+    const found=paths.find(x=>x===p||x.endsWith('/'+p));
+    if(found)return found;
+  }
+  const pyFiles=paths.filter(p=>p.endsWith('.py') && !['setup.py','conftest.py','__init__.py','test.py','tests.py'].includes(p.split('/').pop()));
+  // prefer top-level
+  const topLevel=pyFiles.filter(p=>!p.includes('/'));
+  if(topLevel.length===1)return topLevel[0];
+  if(topLevel.length>1){
+    for(const p of prefs){const f=topLevel.find(x=>x===p);if(f)return f;}
+    return topLevel[0];
+  }
+  return pyFiles[0]||null;
+}
+
+/* ──────────────────────────────────────────
+   ZIP PARSING (JSZip CDN)
+────────────────────────────────────────── */
+let JSZip=null;
+
+async function loadJSZip(){
+  if(JSZip)return JSZip;
+  return new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    s.onload=()=>{JSZip=window.JSZip;res(JSZip);};
+    s.onerror=()=>rej(new Error('تعذّر تحميل مكتبة JSZip'));
+    document.head.appendChild(s);
+  });
+}
+
+async function parseZip(file){
+  const Zip=await loadJSZip();
+  const buf=await readFileAsArrayBuffer(file);
+  const zip=await Zip.loadAsync(buf);
+  const entries=[];
+  zip.forEach((path,entry)=>{
+    if(!entry.dir){
+      // skip mac metadata
+      if(!path.startsWith('__MACOSX')&&!path.endsWith('.DS_Store')){
+        entries.push({path, entry});
+      }
+    }
+  });
+  // read text files
+  const files={};
+  for(const {path,entry} of entries){
+    const ext=path.split('.').pop().toLowerCase();
+    const textExts=new Set(['py','txt','md','json','yml','yaml','toml','cfg','ini','csv','html','css','js','ts','xml','log','sh','env','rst','sql','c','cpp','h','java','rb','go','rs','php','requirements']);
+    if(textExts.has(ext)){
+      try{
+        let content=await entry.async('string');
+        if(content.length>100000)content=content.slice(0,100000)+'\n\n... [اقتطاع، الحجم الكلي أكبر] ...';
+        files[path]={type:'text',content,size:content.length};
+      }catch{files[path]={type:'binary',content:null,size:0};}
+    } else {
+      files[path]={type:'binary',content:null,size:0};
+    }
+  }
+  return files;
+}
+
+/* Build tree structure from flat paths */
+function buildTree(files){
+  const root=[];
+  const dirs={};
+  const sortedPaths=Object.keys(files).sort();
+  for(const path of sortedPaths){
+    const parts=path.split('/');
+    let current=root;
+    let built='';
+    for(let i=0;i<parts.length-1;i++){
+      built=built?built+'/'+parts[i]:parts[i];
+      if(!dirs[built]){
+        const node={name:parts[i],path:built,type:'dir',children:[]};
+        dirs[built]=node;
+        current.push(node);
+      }
+      current=dirs[built].children;
+    }
+    const fname=parts[parts.length-1];
+    current.push({name:fname,path,type:'file',size:files[path].size,ext:'.'+fname.split('.').pop().toLowerCase()});
+  }
+  return root;
+}
+
+/* ──────────────────────────────────────────
+   UPLOAD HANDLER
+────────────────────────────────────────── */
+function triggerUpload(){ $('#fileInput').click(); }
+
+async function handleUpload(file){
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(ext!=='py'&&ext!=='zip'){ toast('نوع الملف غير مدعوم. الرجاء رفع ملف .py أو .zip','error'); return; }
+  if(file.size>50*1024*1024){ toast('حجم الملف يتجاوز 50 ميجابايت','error'); return; }
+
+  const btn=$('#uploadBtn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="loader"></span> جاري المعالجة...';
+
+  try{
+    const wsId=uid();
+    let filesMap={};
+    let fileType='python';
+    let mainFile=null;
+
+    if(ext==='py'){
+      const content=await readFileAsText(file);
+      filesMap[file.name]={type:'text',content,size:content.length};
+      mainFile=file.name;
+      fileType='python';
+    } else {
+      toast('جاري فك ضغط الملف...','info',2000);
+      filesMap=await parseZip(file);
+      fileType='zip';
+      mainFile=detectMain(Object.keys(filesMap));
+    }
+
+    const ws={
+      id: wsId,
+      name: file.name.replace(/\.(py|zip)$/i,''),
+      originalFilename: file.name,
+      type: fileType,
+      created: now(),
+      files: filesMap,
+      mainFile: mainFile,
+      tree: buildTree(filesMap),
+      runLogs: [],
+    };
+
+    saveWorkspace(ws);
+    renderWorkspaces();
+    toast(`تم رفع "${file.name}" بنجاح ✓`,'success');
+    openWorkspace(wsId);
+  }catch(err){
+    toast('خطأ: '+err.message,'error',6000);
+    console.error(err);
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='📤 رفع وتشغيل الملف';
+    $('#fileInput').value='';
+  }
+}
+
+/* ──────────────────────────────────────────
+   WORKSPACE LIST RENDER
+────────────────────────────────────────── */
+function renderWorkspaces(){
+  const grid=$('#workspacesGrid');
+  const wss=getWorkspaces();
+  $('#wsCount').textContent=wss.length;
+  if(!wss.length){
+    grid.innerHTML=`<div class="ws-grid-empty"><div class="eicon">📭</div><p>لا توجد مشاريع بعد — ارفع ملف للبدء</p></div>`;
+    return;
+  }
+  grid.innerHTML=wss.map(ws=>`
+    <div class="workspace-card">
+      <div class="ws-card-header">
+        <div class="ws-icon ${ws.type==='python'?'python':'zip'}">${ws.type==='python'?'🐍':'📦'}</div>
+        <div class="ws-card-title">
+          <h4 title="${esc(ws.name)}">${esc(ws.name)}</h4>
+          <div class="meta">${esc(ws.originalFilename)} · ${ws.created.slice(0,10)}</div>
+        </div>
+      </div>
+      <div class="ws-card-footer">
+        <button class="btn btn-primary btn-sm" onclick="openWorkspace('${ws.id}')">فتح ▶</button>
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();confirmDelete('${ws.id}','${esc(ws.name)}')">🗑 حذف</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function confirmDelete(id,name){
+  if(!confirm(`هل تريد حذف مشروع "${name}"؟`))return;
+  deleteWorkspaceById(id);
+  renderWorkspaces();
+  toast('تم حذف المشروع','success');
+}
+
+function clearAllWorkspaces(){
+  if(!confirm('هل تريد حذف جميع المشاريع؟'))return;
+  saveStore([]);
+  renderWorkspaces();
+  toast('تم حذف جميع المشاريع','success');
+}
+
+/* ──────────────────────────────────────────
+   WORKSPACE MODAL
+────────────────────────────────────────── */
+let CURRENT_WS_ID=null;
+let CURRENT_TAB='run';
+
+function openWorkspace(id){
+  const ws=getWorkspace(id);
+  if(!ws){toast('المشروع غير موجود','error');return;}
+  CURRENT_WS_ID=id;
+
+  // Title
+  $('#modalTitle').innerHTML=`${ws.type==='python'?'🐍':'📦'} ${esc(ws.name)}`;
+  $('#modalWsId').textContent='ID: '+id;
+
+  // Tree
+  renderModalTree(ws);
+
+  // Run select
+  const sel=$('#modalRunSelect');
+  const pyFiles=Object.keys(ws.files).filter(p=>p.endsWith('.py'));
+  sel.innerHTML=pyFiles.length
+    ? pyFiles.map(p=>`<option value="${esc(p)}" ${p===ws.mainFile?'selected':''}>${esc(p)}</option>`).join('')
+    : '<option value="">لا توجد ملفات Python</option>';
+
+  // Info tab
+  const totalFiles=Object.keys(ws.files).length;
+  const totalSize=Object.values(ws.files).reduce((a,f)=>a+(f.size||0),0);
+  $('#modalStatRow').innerHTML=`
+    <div class="stat-card"><div class="lbl">نوع الملف</div><div class="val">${ws.type==='python'?'🐍 Python':'📦 ZIP'}</div></div>
+    <div class="stat-card"><div class="lbl">عدد الملفات</div><div class="val">${totalFiles}</div></div>
+    <div class="stat-card"><div class="lbl">الحجم الكلي</div><div class="val">${fmtSize(totalSize)}</div></div>
+    <div class="stat-card"><div class="lbl">تاريخ الرفع</div><div class="val" style="font-size:12px;">${ws.created}</div></div>
+  `;
+  $('#modalMainFile').textContent=ws.mainFile||'لم يُكتشف ملف رئيسي';
+
+  // Reset terminal
+  clearModalTerminal();
+
+  // switch to run tab
+  switchTab('run');
+
+  // If there's a previous run log, show it
+  if(ws.runLogs&&ws.runLogs.length){
+    showRunLog(ws.runLogs[ws.runLogs.length-1]);
+  }
+
+  // Open auto-view main file in viewer
+  if(ws.mainFile&&ws.files[ws.mainFile]){
+    showFileInViewer(ws.mainFile, ws.files[ws.mainFile]);
+  }
+
+  // Show modal
+  $('#wsModal').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+
+  // scroll to modal
+  showPage('home');
+}
+
+function closeModal(){
+  $('#wsModal').classList.add('hidden');
+  document.body.style.overflow='';
+  CURRENT_WS_ID=null;
+}
+
+function renderModalTree(ws){
+  const container=$('#modalTree');
+  container.innerHTML='';
+  renderTreeNodes(ws.tree||[], container, ws);
+}
+
+function renderTreeNodes(nodes, container, ws){
+  nodes.forEach(node=>{
+    const el=document.createElement('div');
+    if(node.type==='dir'){
+      el.className='m-tree-item';
+      el.style.fontWeight='700';
+      el.innerHTML=`<span>${fileIcon(node.name,true)}</span><span>${esc(node.name)}</span>`;
+      el.addEventListener('click',()=>{
+        el.classList.toggle('expanded');
+        const ch=el.nextElementSibling;
+        if(ch&&ch.classList.contains('tree-children'))
+          ch.style.display=ch.style.display==='none'?'block':'none';
+      });
+      container.appendChild(el);
+      const childWrap=document.createElement('div');
+      childWrap.className='tree-children';
+      renderTreeNodes(node.children||[], childWrap, ws);
+      container.appendChild(childWrap);
+    } else {
+      el.className='m-tree-item';
+      if(node.path===ws.mainFile)el.classList.add('active');
+      el.innerHTML=`<span>${fileIcon(node.name,false)}</span><span>${esc(node.name)}</span><span class="m-tree-size">${fmtSize(node.size||0)}</span>`;
+      el.addEventListener('click',()=>{
+        $$('.m-tree-item').forEach(i=>i.classList.remove('active'));
+        el.classList.add('active');
+        const f=ws.files[node.path];
+        if(f){
+          showFileInViewer(node.path, f);
+          switchTab('viewer');
+        }
+      });
+      container.appendChild(el);
+    }
+  });
+}
+
+function showFileInViewer(path, fileData){
+  $('#viewerFilePath').textContent=path;
+  const viewer=$('#modalCodeViewer');
+  if(fileData.type==='text'&&fileData.content!=null){
+    viewer.classList.remove('empty');
+    viewer.textContent=fileData.content||'(ملف فارغ)';
+  } else {
+    viewer.classList.add('empty');
+    viewer.textContent=`📂 ${path.split('/').pop()} — ملف ثنائي (${fmtSize(fileData.size||0)})\nلا يمكن عرضه نصيًا.`;
+  }
+}
+
+function switchTab(name){
+  CURRENT_TAB=name;
+  $$('.tab-btn').forEach((b,i)=>{
+    const names=['run','viewer','info'];
+    b.classList.toggle('active',names[i]===name);
+  });
+  $$('.tab-content').forEach(t=>t.classList.remove('active'));
+  $(`#tab-${name}`).classList.add('active');
+}
+
+/* ──────────────────────────────────────────
+   RUN CODE  (Pyodide CDN — runs real Python in browser!)
+────────────────────────────────────────── */
+let pyodide=null;
+let pyodideLoading=false;
+let pyodideReady=false;
+
+async function ensurePyodide(){
+  if(pyodideReady)return true;
+  if(pyodideLoading){
+    // wait
+    return new Promise((res)=>{
+      const check=setInterval(()=>{if(pyodideReady){clearInterval(check);res(true);}},200);
+    });
+  }
+  pyodideLoading=true;
+  appendTermLine('جاري تحميل بيئة Python (Pyodide)... قد يستغرق ذلك لحظات ⏳','log-system');
+
+  return new Promise((res,rej)=>{
+    // load pyodide script
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js';
+    s.onload=async()=>{
+      try{
+        appendTermLine('تم تحميل المحرك — جاري التهيئة...','log-system');
+        pyodide=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/'});
+        pyodideReady=true;
+        pyodideLoading=false;
+        appendTermLine('✓ بيئة Python جاهزة (Pyodide v0.26.2)','log-system');
+        res(true);
+      }catch(e){
+        pyodideLoading=false;
+        rej(e);
+      }
+    };
+    s.onerror=()=>{pyodideLoading=false;rej(new Error('تعذّر تحميل Pyodide'));};
+    document.head.appendChild(s);
+  });
+}
+
+async function runModal(){
+  const ws=getWorkspace(CURRENT_WS_ID);
+  if(!ws)return;
+  const sel=$('#modalRunSelect');
+  const filePath=sel.value;
+  if(!filePath){toast('لا يوجد ملف Python للتشغيل','warning');return;}
+
+  const fileData=ws.files[filePath];
+  if(!fileData||fileData.type!=='text'){toast('لا يمكن قراءة الملف','error');return;}
+
+  const btn=$('#modalRunBtn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="loader"></span> جاري التشغيل...';
+  $('#modalRunStatus').innerHTML='<span class="status-pill running"><span class="spinner"></span> جاري التشغيل</span>';
+
+  clearModalTerminal();
+  appendTermLine('┌─ knatri runner','log-system');
+  appendTermLine(`├─ الملف: ${filePath}`,'log-system');
+  appendTermLine(`└─ بدء التشغيل... ${now()}`,'log-system');
+  appendTermLine('','log-system');
+
+  const timeout=parseInt($('#modalTimeout').value)||60;
+  const started=Date.now();
+
+  try{
+    await ensurePyodide();
+
+    // Set up sys.path and inject all files
+    await pyodide.runPythonAsync(`
+import sys, io, os
+# reset
+if hasattr(sys,'_knatri_stdout'): pass
+sys.stdout = io.StringIO()
+sys.stderr = io.StringIO()
+`);
+
+    // Load all python files from the workspace into Pyodide FS
+    for(const [path, data] of Object.entries(ws.files)){
+      if(data.type==='text'&&path.endsWith('.py')){
+        try{
+          // create dirs if needed
+          const parts=path.split('/');
+          if(parts.length>1){
+            const dir='/home/pyodide/'+parts.slice(0,-1).join('/');
+            pyodide.FS.mkdirTree(dir);
+          }
+          pyodide.FS.writeFile('/home/pyodide/'+path, data.content);
+        }catch{}
+      }
+    }
+
+    // Add workspace to sys.path
+    await pyodide.runPythonAsync(`
+import sys
+if '/home/pyodide' not in sys.path:
+    sys.path.insert(0, '/home/pyodide')
+`);
+
+    // Run the selected file
+    const code=fileData.content;
+    let stdout_out='', stderr_out='', success=false, exitCode=0;
+
+    const timeoutPromise=new Promise((_,rej)=>setTimeout(()=>rej(new Error(`TIMEOUT:${timeout}`)),timeout*1000));
+
+    try{
+      await Promise.race([
+        pyodide.runPythonAsync(code),
+        timeoutPromise
+      ]);
+      success=true;
+    }catch(err){
+      if(err.message&&err.message.startsWith('TIMEOUT:')){
+        stderr_out=`انتهت المهلة الزمنية (${timeout} ثانية)`;
+        exitCode=-1;
+      } else {
+        stderr_out=String(err.message||err);
+        exitCode=1;
+      }
+      success=false;
+    }
+
+    // Collect output
+    stdout_out=await pyodide.runPythonAsync(`sys.stdout.getvalue()`);
+    const se=await pyodide.runPythonAsync(`sys.stderr.getvalue()`);
+    stderr_out=(se||'')+stderr_out;
+
+    // Reset IO
+    await pyodide.runPythonAsync(`sys.stdout=sys.__stdout__;sys.stderr=sys.__stderr__`).catch(()=>{});
+
+    const elapsed=((Date.now()-started)/1000).toFixed(1);
+
+    if(stdout_out){
+      stdout_out.split('\n').forEach(l=>appendTermLine(l||' ','log-stdout'));
+    }
+    if(stderr_out){
+      appendTermLine('','log-system');
+      appendTermLine('[الأخطاء / stderr]','log-system');
+      stderr_out.split('\n').forEach(l=>appendTermLine(l||' ','log-stderr'));
+    }
+    if(!stdout_out&&!stderr_out){
+      appendTermLine('(لا يوجد إخراج)','log-system');
+    }
+    appendTermLine('','log-system');
+    if(success){
+      appendTermLine(`✓ انتهى التشغيل بنجاح — ${elapsed}ث`,'log-ok');
+      $('#modalRunStatus').innerHTML='<span class="status-pill success">✓ نجح</span>';
+    } else {
+      appendTermLine(`✕ فشل التشغيل (كود الخروج: ${exitCode}) — ${elapsed}ث`,'log-fail');
+      $('#modalRunStatus').innerHTML='<span class="status-pill error">✕ فشل</span>';
+    }
+
+    // Save log
+    const logEntry={time:now(),file:filePath,success,stdout:stdout_out,stderr:stderr_out,exitCode,elapsed};
+    ws.runLogs=(ws.runLogs||[]).concat(logEntry).slice(-10);
+    saveWorkspace(ws);
+
+  }catch(err){
+    appendTermLine('✕ خطأ: '+err.message,'log-fail');
+    $('#modalRunStatus').innerHTML='<span class="status-pill error">✕ خطأ</span>';
+    toast('فشل التشغيل: '+err.message,'error',6000);
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='▶ تشغيل';
+    const term=$('#modalTerminal');
+    term.scrollTop=term.scrollHeight;
+  }
+}
+
+function appendTermLine(text, cls='log-stdout'){
+  const term=$('#modalTerminal');
+  // Remove empty state
+  const empty=term.querySelector('.terminal-empty');
+  if(empty)empty.remove();
+  const div=document.createElement('div');
+  div.className='terminal-line '+cls;
+  div.textContent=text;
+  term.appendChild(div);
+}
+
+function showRunLog(log){
+  clearModalTerminal();
+  appendTermLine('── سجل آخر تشغيل ──','log-system');
+  appendTermLine(`الملف: ${log.file} | الوقت: ${log.time}`,'log-system');
+  appendTermLine('','log-system');
+  if(log.stdout)(log.stdout||'').split('\n').forEach(l=>appendTermLine(l||' ','log-stdout'));
+  if(log.stderr){
+    appendTermLine('[الأخطاء / stderr]','log-system');
+    (log.stderr||'').split('\n').forEach(l=>appendTermLine(l||' ','log-stderr'));
+  }
+  appendTermLine('','log-system');
+  if(log.success){
+    appendTermLine(`✓ انتهى بنجاح — ${log.elapsed}ث`,'log-ok');
+    $('#modalRunStatus').innerHTML='<span class="status-pill success">✓ نجح (سابق)</span>';
+  } else {
+    appendTermLine(`✕ فشل التشغيل`,'log-fail');
+    $('#modalRunStatus').innerHTML='<span class="status-pill error">✕ فشل (سابق)</span>';
+  }
+}
+
+function clearModalTerminal(){
+  const term=$('#modalTerminal');
+  term.innerHTML='<div class="terminal-empty">اضغط ▶ تشغيل لتنفيذ الكود وعرض الإخراج والأخطاء هنا</div>';
+  $('#modalRunStatus').innerHTML='<span class="status-pill idle">في الانتظار</span>';
+}
+
+function deleteCurrentWs(){
+  if(!CURRENT_WS_ID)return;
+  const ws=getWorkspace(CURRENT_WS_ID);
+  if(!ws)return;
+  if(!confirm(`هل تريد حذف مشروع "${ws.name}"؟`))return;
+  deleteWorkspaceById(CURRENT_WS_ID);
+  closeModal();
+  renderWorkspaces();
+  toast('تم حذف المشروع','success');
+}
+
+/* ──────────────────────────────────────────
+   DRAG & DROP + FILE INPUT
+────────────────────────────────────────── */
+function initUpload(){
+  const zone=$('#uploadZone');
+  const input=$('#fileInput');
+
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('dragover');});
+  zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
+  zone.addEventListener('drop',e=>{
+    e.preventDefault();zone.classList.remove('dragover');
+    if(e.dataTransfer.files[0])handleUpload(e.dataTransfer.files[0]);
+  });
+  input.addEventListener('change',()=>{if(input.files[0])handleUpload(input.files[0]);});
+}
+
+/* close modal on overlay click */
+$('#wsModal').addEventListener('click',e=>{
+  if(e.target===$('#wsModal'))closeModal();
+});
+
+/* ESC key */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+});
+
+/* ──────────────────────────────────────────
+   INIT
+────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded',()=>{
+  initUpload();
+  renderWorkspaces();
+});
+</script>
+</body>
+</html>

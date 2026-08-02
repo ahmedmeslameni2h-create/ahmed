@@ -1,0 +1,20 @@
+=== BROWSER STATE ===
+URL: http://localhost:8000/workspace/ae87444285a4
+Title: test_project — knatri
+Result: Navigated to http://localhost:8000/workspace/ae87444285a4 (title: test_project — knatri, status: 200)
+
+Interactive elements (10):
+  [0] a "🐍
+                knatri" -> /
+  [1] a "← رفع ملف جديد" -> /
+  [2] a "+ مشروع جديد" -> /
+  [3] a "⬇" -> /api/workspace/ae87444285a4/download?path=main.py
+  [4] button "🧹 مسح"
+  [5] select "helper.pymain.py"
+  [6] input type="checkbox"
+  [7] input type="number"
+  [8] button "▶ تشغيل"
+  [9] a "العودة للرئيسية" -> /
+
+Accessibility tree:
+Page text: 🐍 knatri ← رفع ملف جديد 📦 test_project ID: ae87444285a4 📁 الملفات test_project.zip + مشروع جديد 🐍 helper.py 76 B 🐍 main.py 135 B 📝 README.md 71 B 📄 requirements.txt 22 B 📄 عارض الملف main.py ⬇ from helper import greet print(greet("knatri")) # خطأ متعمد لاختبار عرض الأخطاء result = 10 / 0 print(result) ▶️ تشغيل الكود 🧹 مسح helper.py main.py تثبيت requirements.txt المهلة: ث ▶ تشغيل اضغط "▶ تشغيل" لتنفيذ الكود وعرض الإخراج والأخطاء هنا في الانتظار knatri — مساحة عمل معزولة لكل مشروع · العودة للرئيسية
